@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { Button } from '../../../../shared/components/ui/Button';
 import {
   createCourseSchema,
@@ -6,9 +6,6 @@ import {
 } from '../types/course.model';
 
 interface CreateCourseFormProps {
-  initialData?: CourseFormValues;
-  submitLabel?: string;
-  submittingLabel?: string;
   onCancel: () => void;
   onSubmit?: (values: CourseFormValues) => void | Promise<void>;
 }
@@ -25,25 +22,14 @@ const labelClass = 'mb-1 block type-label text-fg';
 const errorClass = 'mt-1 type-caption text-danger';
 
 export default function CreateCourseForm({
-  initialData,
-  submitLabel = 'Confirmar',
-  submittingLabel = 'Salvando...',
   onCancel,
   onSubmit,
 }: CreateCourseFormProps) {
   const id = useId();
-  const [values, setValues] = useState<CourseFormValues>(
-    initialData ?? initialValues,
-  );
+  const [values, setValues] = useState<CourseFormValues>(initialValues);
   const [errors, setErrors] = useState<FormErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  useEffect(() => {
-    setValues(initialData ?? initialValues);
-    setErrors({});
-    setFormError(null);
-  }, [initialData]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -114,7 +100,7 @@ export default function CreateCourseForm({
           Cancelar
         </Button>
         <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? submittingLabel : submitLabel}
+          {isSubmitting ? 'Cadastrando...' : 'Confirmar'}
         </Button>
       </div>
     </form>

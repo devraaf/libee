@@ -1,8 +1,8 @@
-import { useEffect, useId, useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { Button } from '../../../../shared/components/ui/Button';
+import { maskPhone } from '@/shared/utils/format-phone';
 import {
   createCollaboratorSchema,
-  maskPhone,
   roleLabels,
   type CollaboratorFormValues,
   type CollaboratorRole,
@@ -52,18 +52,12 @@ export default function CreateCollaboratorForm({
 }: CreateCollaboratorFormProps) {
   const id = useId();
   const isEditing = Boolean(initialData);
-  const [values, setValues] = useState<FormState>(
+  const [values, setValues] = useState<FormState>(() =>
     initialData ? { ...initialData, password: '' } : emptyValues,
   );
   const [errors, setErrors] = useState<FormErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  useEffect(() => {
-    setValues(initialData ? { ...initialData, password: '' } : emptyValues);
-    setErrors({});
-    setFormError(null);
-  }, [initialData]);
 
   const setField = <K extends keyof FormState>(field: K, value: FormState[K]) =>
     setValues((current) => ({ ...current, [field]: value }));
@@ -78,8 +72,7 @@ export default function CreateCollaboratorForm({
     if (!result.success) {
       result.error.issues.forEach((issue) => {
         const fieldName = issue.path[0] as
-          | keyof CollaboratorSubmitValues
-          | undefined;
+          keyof CollaboratorSubmitValues | undefined;
         if (!fieldName || formattedErrors[fieldName]) return;
         formattedErrors[fieldName] = issue.message;
       });
@@ -95,8 +88,7 @@ export default function CreateCollaboratorForm({
       if (!values.password.trim()) {
         formattedErrors.password = 'Informe uma senha inicial.';
       } else if (values.password.length < 8 || values.password.length > 72) {
-        formattedErrors.password =
-          'A senha deve ter entre 8 e 72 caracteres.';
+        formattedErrors.password = 'A senha deve ter entre 8 e 72 caracteres.';
       }
     }
 

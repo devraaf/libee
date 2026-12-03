@@ -8,6 +8,7 @@ export interface CreateCollaboratorPayload {
   email: string;
   password: string;
   phone?: string;
+  profile: Exclude<UserProfile, 'READER'>;
   affiliationType: AffiliationType;
 }
 
@@ -47,6 +48,7 @@ export async function createCollaborator(
       email: payload.email.trim(),
       password: payload.password,
       phone: normalizedPhone,
+      profile: payload.profile,
       affiliationType: payload.affiliationType,
     },
   );

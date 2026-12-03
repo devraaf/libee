@@ -1,7 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Plus, Search, X } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { ApiError } from '../../../../shared/api/api-error';
 import { Button } from '../../../../shared/components/ui/Button';
+import { EmptyState } from '../../../../shared/components/ui/EmptyState';
+import { FeedbackToast } from '../../../../shared/components/ui/FeedbackToast';
+import { Loader } from '../../../../shared/components/ui/loader/Loader';
+import Modal from '../../../../shared/components/ui/Modal';
+import { PageHeader } from '../../../../shared/components/ui/PageHeader';
+import SearchFilterBar from '../../../../shared/components/ui/SearchFilterBar';
 import { CourseCard } from '../components/CourseCard';
 import CreateCourseForm from '../components/CreateCourseForm';
 import {
@@ -11,42 +17,62 @@ import {
 } from '../services/courses.service';
 import type { Course, CourseFormValues } from '../types/course.model';
 
+async function fetchCourses(): Promise<Course[]> {
+  const data = await listCourses();
+  return data.map((course) => ({
+    id: String(course.id),
+    name: course.name,
+  }));
+}
+
+function getLoadErrorMessage(error: unknown): string {
+  return error instanceof ApiError
+    ? error.message
+    : 'Não foi possível carregar os cursos.';
+}
+
 export default function CoursesPage() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [search, setSearch] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingCourse, setEditingCourse] = useState<Course | null>(null);
   const [courseToDelete, setCourseToDelete] = useState<Course | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [pageError, setPageError] = useState<string | null>(null);
-  const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   async function loadCourses() {
     setIsLoading(true);
     setPageError(null);
 
     try {
-      const data = await listCourses();
-      setCourses(
-        data.map((course) => ({
-          id: String(course.id),
-          name: course.name,
-        })),
-      );
+      setCourses(await fetchCourses());
     } catch (error) {
-      setPageError(
-        error instanceof ApiError
-          ? error.message
-          : 'Não foi possível carregar os cursos.',
-      );
+      setPageError(getLoadErrorMessage(error));
     } finally {
       setIsLoading(false);
     }
   }
 
   useEffect(() => {
-    void loadCourses();
+    let active = true;
+
+    async function loadInitialCourses() {
+      try {
+        const data = await fetchCourses();
+        if (active) setCourses(data);
+      } catch (error) {
+        if (active) setPageError(getLoadErrorMessage(error));
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    }
+
+    void loadInitialCourses();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const filteredCourses = useMemo(() => {
@@ -58,31 +84,19 @@ export default function CoursesPage() {
   }, [courses, search]);
 
   const handleOpenCreateModal = () => {
-    setActionNotice(null);
-    setEditingCourse(null);
-    setIsModalOpen(true);
-  };
-
-  const handleOpenEditModal = (course: Course) => {
-    setEditingCourse(course);
+    setActionError(null);
+    setSuccessMessage(null);
     setIsModalOpen(true);
   };
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
-    setEditingCourse(null);
   };
 
   const handleSaveCourse = async (values: CourseFormValues) => {
     setPageError(null);
-    setActionNotice(null);
-
-    if (editingCourse) {
-      setActionNotice(
-        'A edição de cursos ainda não está disponível na API do backend.',
-      );
-      return;
-    }
+    setActionError(null);
+    setSuccessMessage(null);
 
     const created = await createCourse({ name: values.name.trim() });
     const newCourse: Course = {
@@ -90,11 +104,13 @@ export default function CoursesPage() {
       name: created.name,
     };
     setCourses((prev) => [newCourse, ...prev]);
+    setSuccessMessage(`Curso "${created.name}" cadastrado com sucesso.`);
   };
 
   const handleRequestDeleteCourse = (target: Course) => {
     setPageError(null);
-    setActionNotice(null);
+    setActionError(null);
+    setSuccessMessage(null);
     setCourseToDelete(target);
   };
 
@@ -107,16 +123,19 @@ export default function CoursesPage() {
     if (!courseToDelete) return;
 
     setPageError(null);
-    setActionNotice(null);
+    setActionError(null);
+    setSuccessMessage(null);
     setIsDeleting(true);
 
     try {
       await deleteCourse(courseToDelete.id);
-      setCourses((prev) => prev.filter((course) => course.id !== courseToDelete.id));
+      setCourses((prev) =>
+        prev.filter((course) => course.id !== courseToDelete.id),
+      );
       setCourseToDelete(null);
-      setActionNotice('Curso excluído com sucesso.');
+      setSuccessMessage('Curso excluído com sucesso.');
     } catch (error) {
-      setPageError(
+      setActionError(
         error instanceof ApiError
           ? error.message
           : 'Não foi possível excluir o curso.',
@@ -126,43 +145,28 @@ export default function CoursesPage() {
     }
   };
 
-  const isEditing = Boolean(editingCourse);
-
   return (
-    <section className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
-      <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-        <div>
-          <h1 className="text-2xl font-bold text-fg">Cursos</h1>
-          <p className="mt-1 text-sm text-muted">
-            Gerencie os cursos disponíveis para vínculo de leitores.
-          </p>
-        </div>
+    <section className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-8 sm:px-8">
+      <PageHeader
+        title="Cursos"
+        subtitle="Gerencie os cursos disponíveis para vínculo de leitores."
+        action={
+          <Button
+            type="button"
+            onClick={handleOpenCreateModal}
+            className="inline-flex items-center gap-2 self-start"
+          >
+            <Plus size={18} />
+            Cadastrar curso
+          </Button>
+        }
+      />
 
-        <Button
-          type="button"
-          onClick={handleOpenCreateModal}
-          className="inline-flex items-center gap-2 self-start"
-        >
-          <Plus size={18} />
-          Cadastrar curso
-        </Button>
-      </div>
-
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row">
-        <div className="relative flex-1">
-          <Search
-            size={18}
-            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-subtle"
-          />
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar curso..."
-            className="w-full rounded-lg border border-line bg-surface py-2.5 pl-10 pr-4 text-sm text-fg placeholder:text-subtle focus:border-primary focus:outline-none"
-          />
-        </div>
-      </div>
+      <SearchFilterBar
+        placeholder="Buscar curso..."
+        value={search}
+        onChange={setSearch}
+      />
 
       {pageError && (
         <div
@@ -180,22 +184,28 @@ export default function CoursesPage() {
         </div>
       )}
 
-      {actionNotice && (
-        <div
-          role="status"
-          className="mb-6 rounded-xl border border-line bg-surface px-4 py-3 text-sm text-muted"
-        >
-          {actionNotice}
-        </div>
+      {actionError && (
+        <p className="type-small text-danger" role="alert">
+          {actionError}
+        </p>
       )}
 
+      <FeedbackToast
+        message={successMessage}
+        onDismiss={() => setSuccessMessage(null)}
+      />
+
       {isLoading ? (
-        <div className="rounded-xl border border-line bg-surface p-10 text-center text-sm text-muted">
-          Carregando cursos...
+        <div
+          className="flex min-h-48 items-center justify-center"
+          role="status"
+          aria-label="Carregando cursos"
+        >
+          <Loader />
         </div>
       ) : filteredCourses.length === 0 ? (
-        <div className="rounded-xl border border-line bg-surface p-10 text-center text-sm text-muted">
-          Nenhum curso encontrado.
+        <div className="rounded-xl border border-line bg-surface">
+          <EmptyState title="Nenhum curso encontrado." />
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -203,77 +213,30 @@ export default function CoursesPage() {
             <CourseCard
               key={course.id}
               course={course}
-              onEdit={handleOpenEditModal}
               onDelete={handleRequestDeleteCourse}
             />
           ))}
         </div>
       )}
 
-      {isModalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-course-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-        >
-          <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h2
-                id="modal-course-title"
-                className="text-lg font-bold text-fg"
-              >
-                {isEditing ? 'Editar curso' : 'Cadastrar curso'}
-              </h2>
-              <button
-                type="button"
-                onClick={handleCloseModal}
-                aria-label="Fechar modal"
-                className="rounded-lg p-1.5 text-muted hover:bg-surface-hover hover:text-fg"
-              >
-                <X size={18} />
-              </button>
-            </div>
+      <Modal
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        title="Cadastrar curso"
+      >
+        <CreateCourseForm
+          onCancel={handleCloseModal}
+          onSubmit={handleSaveCourse}
+        />
+      </Modal>
 
-            <CreateCourseForm
-              initialData={
-                editingCourse ? { name: editingCourse.name } : undefined
-              }
-              submitLabel={isEditing ? 'Salvar alterações' : 'Confirmar'}
-              submittingLabel={isEditing ? 'Salvando...' : 'Cadastrando...'}
-              onCancel={handleCloseModal}
-              onSubmit={handleSaveCourse}
-            />
-          </div>
-        </div>
-      )}
-
-      {courseToDelete && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="delete-course-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-        >
-          <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-xl">
-            <div className="mb-3 flex items-center justify-between">
-              <h2
-                id="delete-course-title"
-                className="text-lg font-bold text-fg"
-              >
-                Confirmar exclusão
-              </h2>
-              <button
-                type="button"
-                onClick={handleCancelDelete}
-                disabled={isDeleting}
-                aria-label="Fechar confirmação"
-                className="rounded-lg p-1.5 text-muted hover:bg-surface-hover hover:text-fg disabled:opacity-50"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
+      <Modal
+        isOpen={Boolean(courseToDelete)}
+        onClose={handleCancelDelete}
+        title="Confirmar exclusão"
+      >
+        {courseToDelete && (
+          <>
             <p className="text-sm text-muted">
               Tem certeza que deseja excluir o curso{' '}
               <strong className="text-fg">{courseToDelete.name}</strong>? Essa
@@ -298,9 +261,9 @@ export default function CoursesPage() {
                 {isDeleting ? 'Excluindo...' : 'Excluir'}
               </Button>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Modal>
     </section>
   );
 }

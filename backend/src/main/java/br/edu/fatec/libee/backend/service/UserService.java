@@ -76,10 +76,17 @@ public class UserService {
     public UserResponse createLibrarian(RegisterLibrarianRequest request) {
         if (request.affiliationType() == AffiliationType.STUDENT) {
             throw new InvalidFieldException("affiliationType",
-                    "O bibliotecário não pode ter vínculo de aluno.");
+                    "O colaborador não pode ter vínculo de aluno.");
+        }
+        UserProfile profile = request.profile() == null
+                ? UserProfile.LIBRARIAN
+                : request.profile();
+        if (profile == UserProfile.READER) {
+            throw new InvalidFieldException("profile",
+                    "O perfil do colaborador deve ser ADMINISTRATOR ou LIBRARIAN.");
         }
         User user = saveUser(request.name(), request.email(), request.password(),
-                request.phone(), request.affiliationType(), UserProfile.LIBRARIAN);
+                request.phone(), request.affiliationType(), profile);
         return UserResponse.from(user);
     }
 
