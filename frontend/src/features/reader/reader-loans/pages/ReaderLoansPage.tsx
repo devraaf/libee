@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../../../shared/components/ui/Button';
 import { EmptyState } from '../../../../shared/components/ui/EmptyState';
+import { FeedbackToast } from '../../../../shared/components/ui/FeedbackToast';
 import { PageHeader } from '../../../../shared/components/ui/PageHeader';
 import { Pagination } from '../../../../shared/components/ui/Pagination';
 import SearchFilterBar from '../../../../shared/components/ui/SearchFilterBar';
@@ -10,8 +11,6 @@ import {
   type ReaderLoanStatusFilter,
 } from '../hooks/useReaderLoans';
 import type { ReaderLoan } from '../utils/readerLoans';
-
-type Toast = { type: 'success' | 'error'; message: string };
 
 const Skeleton = () => (
   <div
@@ -43,7 +42,8 @@ export default function ReaderLoansPage() {
   const [activePage, setActivePage] = useState(1);
   const [historyPage, setHistoryPage] = useState(1);
   const [renewingIds, setRenewingIds] = useState<Set<number>>(() => new Set());
-  const [toast, setToast] = useState<Toast | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [renewError, setRenewError] = useState<string | null>(null);
   const renewingRef = useRef(new Set<number>());
   const retryingRef = useRef(false);
   const { isLoading, error, active, history, reload, renew } = useReaderLoans(
@@ -54,12 +54,6 @@ export default function ReaderLoansPage() {
   );
 
   useEffect(() => {
-    if (!toast) return;
-    const timeout = window.setTimeout(() => setToast(null), 4000);
-    return () => window.clearTimeout(timeout);
-  }, [toast]);
-
-  useEffect(() => {
     if (!isLoading) retryingRef.current = false;
   }, [isLoading]);
 
@@ -67,21 +61,19 @@ export default function ReaderLoansPage() {
     if (renewingRef.current.has(loan.id)) return;
     renewingRef.current.add(loan.id);
     setRenewingIds((current) => new Set(current).add(loan.id));
-    setToast(null);
+    setSuccessMessage(null);
+    setRenewError(null);
     try {
-      await renew(loan.id);
-      setToast({
-        type: 'success',
-        message: 'Empréstimo renovado com sucesso.',
-      });
+      const updatedLoan = await renew(loan.id);
+      setSuccessMessage(
+        `Empréstimo de "${updatedLoan.title}" renovado com sucesso.`,
+      );
     } catch (error) {
-      setToast({
-        type: 'error',
-        message:
-          error instanceof Error
-            ? error.message
-            : 'Não foi possível renovar o empréstimo.',
-      });
+      setRenewError(
+        error instanceof Error
+          ? error.message
+          : 'Não foi possível renovar o empréstimo.',
+      );
     } finally {
       renewingRef.current.delete(loan.id);
       setRenewingIds((current) => {
@@ -101,16 +93,16 @@ export default function ReaderLoansPage() {
   return (
     <section className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-5 px-4 py-6 sm:gap-6 sm:px-6 sm:py-8 lg:px-8">
       <PageHeader title="Empréstimos" subtitle="Confira os seus empréstimos" />
-      {toast && (
+      <FeedbackToast
+        message={successMessage}
+        onDismiss={() => setSuccessMessage(null)}
+      />
+      {renewError && (
         <div
-          className={`fixed left-4 right-4 top-20 z-50 rounded-lg border px-4 py-3 text-sm shadow-lg sm:left-auto sm:max-w-sm ${
-            toast.type === 'success'
-              ? 'border-ok-line bg-ok-bg text-ok'
-              : 'border-danger-line bg-danger-bg text-danger'
-          }`}
-          role={toast.type === 'error' ? 'alert' : 'status'}
+          role="alert"
+          className="rounded-lg border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger"
         >
-          {toast.message}
+          {renewError}
         </div>
       )}
       <div className="flex w-full max-w-5xl flex-col gap-5 sm:gap-6">

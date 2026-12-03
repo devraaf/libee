@@ -26,7 +26,7 @@ import DeleteBookModal from '../components/DeleteBookModal';
 import EditBookModal from '../components/EditBookModal';
 import RegisterBookModal from '../components/RegisterBookModal';
 import { LoadingState } from '../../shared/components/LoadingState';
-import { SuccessToast } from '../../shared/components/SuccessToast';
+import { FeedbackToast } from '@/shared/components/ui/FeedbackToast';
 import {
   usePaginatedManagementList,
   type ManagementListParams,
@@ -178,7 +178,7 @@ export default function BookCollectionPage() {
       await deleteManagedBook(bookToDelete.id);
       setBookToDelete(null);
       refreshCollection();
-      setSuccessToast(`Livro "${bookToDelete.title}" excluído com sucesso.`);
+      setSuccessToast('Livro excluído com sucesso.');
     } catch (error) {
       setDeleteBookError(
         getErrorMessage(error, 'Não foi possível carregar os dados do acervo.'),
@@ -200,7 +200,7 @@ export default function BookCollectionPage() {
 
   return (
     <section className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-8 sm:px-8">
-      <SuccessToast message={successToast} />
+      <FeedbackToast message={successToast} />
 
       <PageHeader
         title="Acervo"

@@ -26,5 +26,7 @@ describe('shared display adapters', () => {
   it('formats phone numbers for forms and tables', () => {
     expect(maskPhone('11999999999')).toBe('(11) 99999-9999');
     expect(maskPhone('1133334444')).toBe('(11) 3333-4444');
+    expect(maskPhone('11')).toBe('(11');
+    expect(maskPhone('')).toBe('');
   });
 });

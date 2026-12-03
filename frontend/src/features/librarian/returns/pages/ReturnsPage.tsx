@@ -25,7 +25,7 @@ import {
 } from '../../shared/hooks/usePaginatedManagementList';
 import { useTransientMessage } from '../../shared/hooks/useTransientMessage';
 import { LoadingState } from '../../shared/components/LoadingState';
-import { SuccessToast } from '../../shared/components/SuccessToast';
+import { FeedbackToast } from '@/shared/components/ui/FeedbackToast';
 
 const PAGE_SIZE = 10;
 
@@ -65,10 +65,10 @@ export default function ReturnsPage() {
   }
 
   async function handleConfirmReturn(accessionNumber: string) {
-    await returnLoan(accessionNumber);
+    const returnedLoan = await returnLoan(accessionNumber);
     setIsFormOpen(false);
     setSuccessMessage(
-      `Devolução do tombo ${accessionNumber} registrada com sucesso.`,
+      `Devolução de "${returnedLoan.title}" registrada com sucesso.`,
     );
     setRefresh((current) => current + 1);
   }
@@ -106,7 +106,7 @@ export default function ReturnsPage() {
   return (
     <>
       <section className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-8 sm:px-8">
-        <SuccessToast message={successMessage} />
+        <FeedbackToast message={successMessage} />
 
         <PageHeader
           title="Devoluções"

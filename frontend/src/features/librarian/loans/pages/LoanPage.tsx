@@ -24,7 +24,7 @@ import { LoanTable } from '../components/LoanTable';
 import type { RegisterLoanFormData } from '../schemas/loan.schema';
 import { loanStatusPresentation } from '../utils/loan-status';
 import { LoadingState } from '../../shared/components/LoadingState';
-import { SuccessToast } from '../../shared/components/SuccessToast';
+import { FeedbackToast } from '@/shared/components/ui/FeedbackToast';
 import {
   usePaginatedManagementList,
   type ManagementListParams,
@@ -118,31 +118,31 @@ export default function LoanPage() {
   }
 
   async function handleConfirmReturn(accessionNumber: string) {
-    await returnLoan(accessionNumber);
+    const returnedLoan = await returnLoan(accessionNumber);
     setIsReturnModalOpen(false);
     setSelectedLoanForReturn(null);
     setSuccessToast(
-      `Devolução do tombo ${accessionNumber} registrada com sucesso.`,
+      `Devolução de "${returnedLoan.title}" registrada com sucesso.`,
     );
     refreshData();
   }
 
   async function handleCreateLoanSubmit(data: RegisterLoanFormData) {
-    await createLoan({
+    const createdLoan = await createLoan({
       readerId: data.readerId,
       accessionNumber: data.accessionNumber.trim(),
       dueDate: data.dueDate,
     });
     setIsCreateModalOpen(false);
     setSuccessToast(
-      `Empréstimo do tombo ${data.accessionNumber.trim()} registrado com sucesso.`,
+      `Empréstimo de "${createdLoan.title}" para ${createdLoan.readerName} registrado com sucesso.`,
     );
     refreshData();
   }
 
   return (
     <section className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-8 sm:px-8">
-      <SuccessToast message={successToast} />
+      <FeedbackToast message={successToast} />
 
       <PageHeader
         title="Empréstimos"
