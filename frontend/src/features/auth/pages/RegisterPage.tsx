@@ -42,10 +42,12 @@ export function RegisterPage({ courses, onSubmit }: RegisterPageProps) {
   }, [courses]);
 
   async function handleRegister(data: RegisterFormData) {
+    let registeredReaderName: string | null = null;
     if (onSubmit) {
       await onSubmit(data);
     } else {
-      await register(data);
+      const reader = await register(data);
+      registeredReaderName = reader.name;
     }
     let session: AuthSession;
     try {
@@ -56,7 +58,7 @@ export function RegisterPage({ courses, onSubmit }: RegisterPageProps) {
     } catch {
       navigate('/entrar', {
         replace: true,
-        state: { registrationSuccess: true },
+        state: { registrationSuccess: true, registeredReaderName },
       });
       return;
     }

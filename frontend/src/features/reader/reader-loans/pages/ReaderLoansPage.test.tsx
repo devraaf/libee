@@ -194,7 +194,7 @@ describe('ReaderLoansPage API states', () => {
     });
   });
 
-  it('shows the API message when renewal is rejected', async () => {
+  it('shows the API message inline when renewal is rejected', async () => {
     listMyLoans.mockImplementation(({ statuses }: { statuses: string[] }) =>
       Promise.resolve(
         statuses.includes('RETURNED')
@@ -224,10 +224,11 @@ describe('ReaderLoansPage API states', () => {
       }),
     );
 
-    expect(await screen.findByRole('alert')).toHaveProperty(
-      'textContent',
+    const error = await screen.findByRole('alert');
+    expect(error.textContent).toBe(
       'O empréstimo está atrasado e não pode ser renovado.',
     );
+    expect(error.className).not.toContain('fixed');
   });
 
   it('does not send repeated renewal requests while one is in flight', async () => {
@@ -261,7 +262,9 @@ describe('ReaderLoansPage API states', () => {
       resolveRenewal({ ...loan, renewalCount: 1 });
     });
     expect(
-      await screen.findByText('Empréstimo renovado com sucesso.'),
+      await screen.findByText(
+        'Empréstimo de "Clean Code" renovado com sucesso.',
+      ),
     ).toBeTruthy();
   });
 });

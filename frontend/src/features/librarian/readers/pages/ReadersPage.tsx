@@ -22,7 +22,7 @@ import {
 } from '../../shared/hooks/usePaginatedManagementList';
 import { useTransientMessage } from '../../shared/hooks/useTransientMessage';
 import { getErrorMessage } from '../../shared/utils/error-message';
-import { SuccessToast } from '../../shared/components/SuccessToast';
+import { FeedbackToast } from '@/shared/components/ui/FeedbackToast';
 
 const PAGE_SIZE = 10;
 
@@ -116,7 +116,7 @@ export default function ReadersPage() {
 
   return (
     <section className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-8 sm:px-8">
-      <SuccessToast message={successMessage} />
+      <FeedbackToast message={successMessage} />
 
       <PageHeader
         title="Leitores"

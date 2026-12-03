@@ -48,6 +48,7 @@ public class UserControllerIT extends AbstractIntegrationTest {
         assertEquals(UserProfile.LIBRARIAN, saved.getProfile());
         assertTrue(passwordEncoder.matches("Senha@123", saved.getPasswordHash()));
     }
+    
 
     @Test
     @DisplayName("Grava o e-mail em minúsculas")
