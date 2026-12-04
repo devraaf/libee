@@ -1,0 +1,9 @@
+target/
+.idea/
+*.iml
+.git/
+.mvn/wrapper/maven-wrapper.jar
+
+# Nunca copiar credenciais locais para dentro da imagem
+**/application-local.*
+.env*
