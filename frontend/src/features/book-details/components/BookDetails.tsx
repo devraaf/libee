@@ -8,6 +8,7 @@ import { Table, type TableColumn } from '@/shared/components/ui/Table';
 import InfoItem from './InfoItem';
 import { Chip } from '@/shared/components/ui/Chip';
 import { formatLibraryDate } from '@/shared/utils/format-date';
+import { Button } from '@/shared/components/ui/Button';
 
 export interface BookDetailsProps {
   book: BookDisplay;
@@ -53,12 +54,11 @@ export default function BookDetails({
       <button
         type="button"
         onClick={onBack}
-        className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg px-2 text-sm text-muted hover:bg-surface-hover focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg px-2 text-sm text-muted hover:bg-surface-hover focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer"
       >
         <ArrowLeft size={16} aria-hidden="true" />
         Voltar à página anterior
       </button>
-
       <Card
         as="section"
         aria-labelledby="book-title"

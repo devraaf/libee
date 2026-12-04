@@ -56,10 +56,10 @@ export default function ReaderLoanCard(props: ReaderLoanCardProps) {
       <div className="flex min-w-0 flex-col gap-3 py-0.5">
         <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
           <div className="min-w-0">
-            <h3 className="wrap-break-word type-body font-semibold text-fg">
+            <h3 className="type-body line-clamp-2 wrap-break-word font-semibold text-fg">
               {loan.title}
             </h3>
-            <p className="wrap-break-word type-small text-muted">
+            <p className="type-small line-clamp-2 wrap-break-word text-muted">
               {loan.author ?? 'Autor não informado'}
             </p>
           </div>

@@ -36,7 +36,11 @@ export function LoanTable({
       key: 'title',
       header: 'Título',
       align: 'left',
-      render: (loan) => loan.title,
+      render: (loan) => (
+        <span className="max-w-48 line-clamp-2 wrap-break-word">
+          {loan.title}
+        </span>
+      ),
     },
     {
       key: 'accessionNumber',
@@ -49,7 +53,11 @@ export function LoanTable({
       key: 'reader',
       header: 'Leitor',
       align: 'left',
-      render: (loan) => loan.readerName,
+      render: (loan) => (
+        <span className="max-w-48 line-clamp-2 wrap-break-word">
+          {loan.readerName}
+        </span>
+      ),
     },
     {
       key: 'loanDate',

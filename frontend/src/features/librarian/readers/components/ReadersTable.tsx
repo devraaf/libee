@@ -65,7 +65,11 @@ export function ReadersTable({
       key: 'email',
       header: 'E-mail',
       align: 'left',
-      render: (reader) => reader.email,
+      render: (reader) => (
+        <span className="block max-w-56 truncate" title={reader.email}>
+          {reader.email}
+        </span>
+      ),
     },
     {
       key: 'phone',
@@ -84,7 +88,11 @@ export function ReadersTable({
       key: 'course',
       header: 'Curso',
       align: 'left',
-      render: (reader) => reader.courseName ?? '—',
+      render: (reader) => (
+        <span className="max-w-48 line-clamp-2 wrap-break-word">
+          {reader.courseName ?? '—'}
+        </span>
+      ),
     },
     {
       key: 'activeLoans',

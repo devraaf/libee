@@ -82,7 +82,11 @@ export default function ReturnsPage() {
       key: 'title',
       header: 'Título',
       align: 'left',
-      render: (item) => item.title,
+      render: (item) => (
+        <span className="max-w-48 line-clamp-2 wrap-break-word">
+          {item.title}
+        </span>
+      ),
     },
     {
       key: 'copyCode',
@@ -93,7 +97,11 @@ export default function ReturnsPage() {
       key: 'reader',
       header: 'Leitor',
       align: 'left',
-      render: (item) => item.reader,
+      render: (item) => (
+        <span className="max-w-48 line-clamp-2 wrap-break-word">
+          {item.reader}
+        </span>
+      ),
     },
     {
       key: 'returnDate',
