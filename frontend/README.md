@@ -78,6 +78,7 @@ frontend/
     ├── index.css               # Estilos globais e entrada do Tailwind 4
     └── main.tsx                # Ponto de entrada
 ```
+
 Testes específicos de uma feature ou componente devem ficar próximos ao código testado, com o sufixo `.test.ts` ou `.test.tsx`. Use `src/test/` apenas para configurações, fixtures e utilitários compartilhados entre testes.
 
 As pastas de cada funcionalidade em `src/features/` são criadas conforme as respectivas Issues forem desenvolvidas, seguindo este padrão:

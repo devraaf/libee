@@ -7,7 +7,7 @@
 ------------------------------------------------------------------- */
 :root {
   --bg: #fffdf7;
-  --bg-secondary: #FBF6E8;
+  --bg-secondary: #fbf6e8;
   --surface: #ffffff;
   --surface-warm: #fbf4e4;
   --surface-hover: #fbf6e8;
@@ -56,7 +56,7 @@
 
 [data-theme='dark'] {
   --bg: #17130f;
-  --bg-secondary: #1D1712;
+  --bg-secondary: #1d1712;
   --surface: #1f1812;
   --surface-warm: #1e1710;
   --surface-hover: #2c2219;
