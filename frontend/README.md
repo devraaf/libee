@@ -1,9 +1,8 @@
-# Libee Frontend
+# Frontend
 
-Interface web do **Libee**, sistema de gestão de biblioteca acadêmica desenvolvido inicialmente para a biblioteca da Fatec Cotia.
+Interface web do **Libee**, plataforma de gestão de bibliotecas acadêmicas desenvolvida inicialmente para a Fatec Cotia.
 
-O front-end segue o wireframe do projeto e está integrado ao back-end nas áreas
-de autenticação, acervo, livros, leitores, empréstimos e devoluções.
+O frontend integra autenticação, catálogo, gerenciamento do acervo, leitores, empréstimos e devoluções.
 
 ## Tecnologias
 
@@ -11,7 +10,7 @@ de autenticação, acervo, livros, leitores, empréstimos e devoluções.
 - [Vite](https://vite.dev/)
 - [Tailwind CSS](https://tailwindcss.com/)
 - [React Router](https://reactrouter.com/) para navegação
-- [Axios](https://axios-http.com/) para chamadas ao back-end
+- [Axios](https://axios-http.com/) para chamadas ao backend
 - [Zod](https://zod.dev/) para validação de formulários
 - [Lucide React](https://lucide.dev/) para ícones
 - [Vitest](https://vitest.dev/) e Testing Library para testes
@@ -28,8 +27,11 @@ A partir da raiz do repositório:
 
 ```bash
 cd frontend
+cp .env.example .env
 npm install
 ```
+
+No CMD do Windows, use `copy .env.example .env` no lugar de `cp`. O backend precisa estar em execução para que as funcionalidades que consultam a API funcionem. Por padrão, o frontend local aponta para `http://localhost:8080`.
 
 ## Executar em desenvolvimento
 
@@ -37,7 +39,7 @@ npm install
 npm run dev
 ```
 
-A aplicação fica disponível em `http://localhost:5173`.
+A aplicação fica disponível em `http://localhost:5173` usando `npm run dev`. No Docker Compose, a porta publicada do frontend é `3000`; consulte [Como executar no README principal](../README.md#como-executar).
 
 ## Scripts disponíveis
 
@@ -65,23 +67,31 @@ frontend/
 └── src/
     ├── app/
     │   ├── App.tsx             # Composição e provedor de rotas
-    │   ├── routes/             # Rotas globais quando houver páginas
-    │   └── providers/          # Providers globais necessários
-    ├── features/               # Funcionalidades e testes em pastas __tests__ ou junto ao código
+    │   ├── layout/             # Layouts compartilhados
+    │   ├── pages/              # Páginas globais, como galeria e 404
+    │   ├── providers/          # Providers globais
+    │   └── routes/             # Rotas da aplicação e guards
+    ├── features/
+    │   ├── admin/              # Administração de leitores, colaboradores e cursos
+    │   ├── auth/               # Login e cadastro
+    │   ├── book-details/
+    │   ├── institutional/
+    │   ├── librarian/          # Acervo, empréstimos, leitores e devoluções
+    │   └── reader/             # Catálogo e empréstimos do leitor
     ├── shared/
     │   ├── api/                # Cliente HTTP compartilhado
-    │   ├── components/         # Componentes realmente reutilizados
+    │   ├── components/         # Componentes reutilizados
     │   ├── hooks/              # Hooks compartilhados
-    │   ├── utils/               # Utilitários sem domínio de feature
+    │   ├── utils/              # Utilitários sem domínio de feature
     │   └── types/              # Tipos compartilhados
     ├── assets/                 # Recursos importados no código
     ├── index.css               # Estilos globais e entrada do Tailwind 4
     └── main.tsx                # Ponto de entrada
 ```
 
-Testes específicos de uma feature ou componente devem ficar próximos ao código testado, com o sufixo `.test.ts` ou `.test.tsx`. Use `src/test/` apenas para configurações, fixtures e utilitários compartilhados entre testes.
+Testes específicos de uma feature ou componente devem ficar próximos ao código testado, com o sufixo `.test.ts` ou `.test.tsx`. Não há uma pasta `src/test/` no projeto; os testes ficam junto ao código ou em `__tests__/` quando cruzam várias unidades.
 
-As pastas de cada funcionalidade em `src/features/` são criadas conforme as respectivas Issues forem desenvolvidas, seguindo este padrão:
+As funcionalidades organizam o código específico do domínio em subpastas conforme necessário, seguindo este padrão:
 
 ```text
 features/
@@ -140,23 +150,12 @@ revoga o token.
 Após o autocadastro, o frontend autentica o leitor com as credenciais recém
 cadastradas e o encaminha para a home correspondente ao perfil retornado.
 
-A página institucional e a galeria são públicas. Acervo e empréstimos exigem o perfil leitor; o detalhe do livro pode ser aberto por leitor e bibliotecário. As rotas de gerenciamento exigem
-bibliotecário. Login e cadastro usam o layout de autenticação próprio, e a
-página 404 é exibida para caminhos desconhecidos. **Enquanto a home do
-administrador (`/administracao/leitores`) não existe, o login de um
-administrador leva à página “Página não encontrada” (404).** O fallback impede
-que esse destino planejado gere um loop de redirecionamento.
+A página institucional, a galeria de componentes, o login e o cadastro são públicos. O catálogo e os empréstimos do leitor exigem perfil leitor. As páginas de gerenciamento exigem perfil bibliotecário. O administrador tem páginas para leitores, colaboradores e cursos, incluindo a rota inicial `/administracao/leitores`. Caminhos desconhecidos exibem a página 404.
 
-Os testes de guards usam uma árvore de rotas isolada, não o `AppRoutes` real;
-por isso, a associação de cada rota aos perfis permitidos também deve ser
-conferida ao alterar `AppRoutes`. Quando a página de administrador for criada,
-atualize o cenário correspondente em `src/app/routes/guards.test.tsx` para
-montar essa rota e verificar a home real, em vez da 404.
 
-Configure `VITE_API_BASE_URL` no ambiente local para apontar ao backend.
-Copie `frontend/.env.example` para `frontend/.env` e ajuste o valor quando
-necessário. Os testes unitários isolam a camada HTTP, mas a aplicação em
-execução usa os endpoints reais configurados pelos serviços das features.
+## Variáveis de ambiente
+
+`VITE_API_BASE_URL` configura o endereço da API acessado pelo navegador. O arquivo `.env.example` define `http://localhost:8080`; crie o `.env` local conforme a seção de instalação. O Vite inclui variáveis `VITE_` no bundle do navegador, portanto não coloque segredos nesse arquivo. Os testes unitários isolam a camada HTTP, mas a aplicação em execução usa os endpoints reais configurados pelos serviços das features.
 
 ## Convenções
 
@@ -165,8 +164,7 @@ execução usa os endpoints reais configurados pelos serviços das features.
 - Rotas com React Router, importando sempre de `react-router`.
 - Pastas de features em `kebab-case`; componentes em `PascalCase`; hooks com prefixo `use`; funções e variáveis em `camelCase`; tipos em `PascalCase`.
 - Tipos, schemas e serviços ficam junto da feature que os utiliza; mova-os para `shared` apenas quando forem reutilizados.
-- A URL da API é configurada por `VITE_API_BASE_URL`; use `.env.example` como referência e crie um `.env` local para desenvolvimento.
-- Sem duplicação de código e sem funcionalidades fora do wireframe ou das Issues.
+- Sem duplicação de código e sem funcionalidades fora do escopo das Issues.
 
 `lint` encontra problemas estáticos com Oxlint; `format` padroniza a apresentação do código; `typecheck` analisa os tipos TypeScript. O comando `build` também verifica os tipos antes de gerar os arquivos de produção.
 

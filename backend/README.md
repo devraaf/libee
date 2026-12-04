@@ -1,55 +1,90 @@
 # Backend
 
-API REST e regras de negócio do Libee.
+API REST e regras de negócio do Libee. Também é possível executar a aplicação completa com Docker, conforme a seção [Como executar](../README.md#como-executar) do README principal.
 
 ## Tecnologias
 
-- Java 25;
-- Spring Boot (Web, Security, Data JPA);
-- Flyway; 
-- Lombok; 
-- PostgreSQL;
-- Maven.
+- Java 25
+- Spring Boot (Web MVC, Security, Data JPA)
+- Flyway
+- Lombok
+- PostgreSQL
+- Maven
 
-## Pré-requisitos
+## Execução local
 
-- JDK 25;
-- PostgreSQL (versão usada no desenvolvimento: 18);
-- Um banco chamado `libee` criado localmente.
+### Pré-requisitos
 
-## Configuração
+- JDK 25
+- PostgreSQL
+- Docker em execução para rodar os testes de integração com Testcontainers
 
-1. Crie o banco: `CREATE DATABASE libee;`
-2. Copie `src/main/resources/application-local.properties.example` para `src/main/resources/application-local.properties` e informe seu usuário e sua senha do PostgreSQL.
+O Docker Compose e os testes de integração usam PostgreSQL 16. A configuração local não fixa a versão do servidor; usar a versão 16 mantém a paridade com esses ambientes.
 
-O `application-local.properties` é ignorado pelo Git. **Nunca o envie para o repositório.**
+### Criação do banco
 
-## Como executar
+Crie o banco local usado pela aplicação:
 
-Dentro da pasta `backend/`:
-
-```bash
-# Git Bash, Linux e macOS
-./mvnw spring-boot:run     
-
-# Prompt de Comando do Windows
-mvnw.cmd spring-boot:run    
+```sql
+CREATE DATABASE libee;
 ```
 
-Enquanto a autenticação não for configurada, o Spring Security protege todas as rotas com um login gerado a cada inicialização.
+O `application.properties` configura a conexão em `localhost:5433/libee`.
+
+### `application-local.properties`
+
+Copie `src/main/resources/application-local.properties.example` para `src/main/resources/application-local.properties` e informe as credenciais do PostgreSQL local. O arquivo `application-local.properties` é ignorado pelo Git. **Não o envie ao repositório.** Se não usar Brevo ou Google Books, deixe `brevo.api-key` e `libee.integrations.google-books.api-key` vazias.
+
+### Variáveis de ambiente
+
+| Variável | Obrigatória | Descrição |
+|---|:---:|---|
+| `JWT_SECRET` | Sim | Sem valor padrão. Segredo para assinar tokens JWT (HS256), com pelo menos 32 bytes. Gere um com `openssl rand -base64 48`. |
+| `CORS_ALLOWED_ORIGINS` | Não | Padrão local: `http://localhost:5173,http://localhost:5174`. Origens autorizadas no CORS. |
+| `BREVO_API_KEY` | Não | Padrão vazio. Chave da API Brevo; sem ela, os e-mails não são enviados. |
+| `BREVO_FROM_EMAIL` | Não | Padrão: `contato.libee@gmail.com`. Endereço de remetente. |
+| `BREVO_FROM_NAME` | Não | Padrão: `Biblioteca Libee`. Nome do remetente. |
+| `GOOGLE_BOOKS_API_KEY` | Não | Padrão vazio. Chave opcional enviada nas consultas ao Google Books; sem ela, o cliente ainda consulta sem incluir o parâmetro `key`. |
+
+O `application.properties` permite valores vazios para as chaves do Brevo e do Google Books, então a aplicação pode iniciar sem elas. Sem `BREVO_API_KEY`, o código não envia e-mails. Sem `GOOGLE_BOOKS_API_KEY`, o cliente ainda tenta consultar o Google Books sem chave e o serviço de busca tenta os outros providers quando necessário; portanto, não é correto afirmar que toda consulta de livros deixa de funcionar.
+
+O perfil local já é definido em `application.properties`. Para executar via Maven, o comando abaixo o informa explicitamente. O plugin recebe `JWT_SECRET` pelo ambiente do processo.
+
+Execute os comandos a seguir a partir do diretório `backend/`:
+
+```bash
+# Git Bash, Linux ou macOS
+export JWT_SECRET='substitua-por-um-segredo-com-pelo-menos-32-bytes'
+./mvnw -Dspring-boot.run.profiles=local spring-boot:run
+
+# CMD do Windows
+set "JWT_SECRET=substitua-por-um-segredo-com-pelo-menos-32-bytes"
+mvnw.cmd -Dspring-boot.run.profiles=local spring-boot:run
+```
 
 ## Estrutura de pacotes
 
 Arquitetura em camadas, em `br.edu.fatec.libee.backend`:
 
-| Pacote       | Responsabilidade         |
-|--------------|--------------------------|
-| `controller` | Endpoints da API REST    |
-| `service`    | Regras de negócio        |
-| `repository` | Acesso ao banco de dados |
-| `entity`     | Entidades                |
-| `exception`  | Exceções personalizadas  |
-| `handler`    | Manipuladores            |
+| Pacote | Responsabilidade |
+|---|---|
+| `client` | Integrações com provedores externos, como Google Books e Open Library. |
+| `config` | Configurações da aplicação, JWT, CORS e segurança. |
+| `controller` | Endpoints da API REST. |
+| `dto` | Objetos de requisição e resposta da API. |
+| `entity` | Entidades persistidas no banco. |
+| `enums` | Enumerações de domínio. |
+| `event`, `listener` | Eventos da aplicação e seus listeners. |
+| `exception`, `handler` | Exceções de domínio e tratamento de erros. |
+| `repository` | Acesso e consultas ao banco de dados. |
+| `service` | Regras de negócio e orquestração. |
+| `specification` | Construção de filtros para consultas. |
+| `util`, `validation` | Utilitários e validações. |
+
+
+## Flyway
+
+As migrations ficam em `src/main/resources/db/migration` e seguem o padrão `V<número>__<descricao_em_ingles>.sql`, por exemplo `V6__add_example_column.sql`. Para incluir uma migration, crie um novo arquivo com o próximo número disponível; não edite migrations que já foram aplicadas. O Flyway aplica as migrations pendentes na inicialização da aplicação.
 
 ## Formato de erros da API
 
@@ -97,28 +132,23 @@ A mensagem dessas exceções é enviada ao cliente. Não inclua nela dados inter
 
 ### Observação
 
-Os erros 401 e 403 gerados pelos filtros do Spring Security (requisição sem login ou bloqueada por regra de URL) são produzidos antes de chegar aos controllers e **não** passam pelo `GlobalExceptionHandler`, então não seguem este formato.
-
-## Configuração local
-
-### Variáveis de ambiente
-| Variável | Obrigatória | Descrição |
-|---|---|---|
-| `JWT_SECRET` | Sim | Segredo que assina os tokens JWT (HS256). Mínimo de 32 bytes. Gere com `openssl rand -base64 48`. Nunca commitar. |
-| `CORS_ALLOWED_ORIGINS` | Não | Origens do front liberadas no CORS. Padrão: `http://localhost:5173`. |
-
-Sem `JWT_SECRET`, a aplicação não sobe (comportamento intencional).
-
-### IntelliJ
-Run → Edit Configurations → `BackendApplication` → Modify options → Environment variables
-→ `JWT_SECRET=<valor>` e, em Active profiles, `local`.
+Os erros 401 e 403 de autenticação e autorização são tratados pelo `SecurityProblemHandler`, não pelo `GlobalExceptionHandler`. Eles também usam `application/problem+json`, com os campos `detail`, `status`, `title` e `timestamp`; não incluem `traceId`.
 
 ## Testes
 ### Como rodar
+
+Execute a partir do diretório `backend/`:
+
 ```bash
-mvn test                              # suíte inteira (unitários e ITs)
-mvn test -Dtest=BookControllerIT      # uma classe só
+# Git Bash, Linux ou macOS
+./mvnw test
+./mvnw test -Dtest=BookControllerIT
+
+# CMD do Windows
+mvnw.cmd test
+mvnw.cmd test -Dtest=BookControllerIT
 ```
+
 Os testes de integração (`*IT`) usam **Testcontainers**: o **Docker precisa estar em
 execução**. Os testes usam o perfil `test` e não precisam das variáveis `JWT_SECRET` nem
 do banco local. O segredo de teste está em `application-test.properties`.
