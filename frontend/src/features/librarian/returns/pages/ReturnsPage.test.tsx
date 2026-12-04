@@ -63,7 +63,13 @@ describe('ReturnsPage', () => {
   });
 
   it('opens the return modal from the page action and records the accession number', async () => {
-    returnLoan.mockResolvedValue(undefined);
+    returnLoan.mockResolvedValue({
+      id: 99,
+      readerName: 'Ana Silva',
+      title: 'Clean Code',
+      accessionNumber: 'T-099',
+      returnDate: '2026-11-09',
+    });
     render(<ReturnsPage />);
 
     expect(screen.queryByLabelText('Tombo do exemplar')).toBeNull();
@@ -80,7 +86,7 @@ describe('ReturnsPage', () => {
     });
     expect(
       await screen.findByText(
-        'Devolução do tombo T-099 registrada com sucesso.',
+        'Devolução de "Clean Code" registrada com sucesso.',
       ),
     ).toBeTruthy();
   });

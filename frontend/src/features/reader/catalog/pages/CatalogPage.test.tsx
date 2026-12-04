@@ -104,6 +104,43 @@ describe('CatalogPage API states', () => {
     );
   });
 
+  it('searches and filters the catalog with a selected category', async () => {
+    listCategories.mockResolvedValue([{ id: 1, name: 'Tecnologia' }]);
+    listReaderBooks.mockResolvedValue(page([book], 1, 1));
+
+    renderCatalog();
+
+    expect(await screen.findByText('Clean Code')).toBeTruthy();
+    fireEvent.change(
+      screen.getByPlaceholderText('Pesquise por título, autor...'),
+      { target: { value: 'Martin' } },
+    );
+
+    await waitFor(() => {
+      expect(listReaderBooks).toHaveBeenLastCalledWith({
+        page: 1,
+        size: 10,
+        search: 'Martin',
+        categoryId: undefined,
+      });
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Filtrar' }));
+    fireEvent.change(screen.getByLabelText('Categoria'), {
+      target: { value: '1' },
+    });
+
+    await waitFor(() => {
+      expect(listReaderBooks).toHaveBeenLastCalledWith({
+        page: 1,
+        size: 10,
+        search: 'Martin',
+        categoryId: 1,
+      });
+    });
+    expect(screen.getByText('Clean Code')).toBeTruthy();
+  });
+
   it('shows an error and allows retrying', async () => {
     listReaderBooks
       .mockRejectedValueOnce(new Error('Falha ao buscar livros'))

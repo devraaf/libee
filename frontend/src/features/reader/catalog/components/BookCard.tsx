@@ -14,12 +14,12 @@ export function BookCard({ book }: BookCardProps) {
   return (
     <Link
       to={`/livros/${book.id}`}
-      className="group block h-full rounded-xl focus-visible:outline"
+      className="group block h-full min-w-0 rounded-xl focus-visible:outline"
       aria-label={`Ver detalhes de ${book.title}`}
     >
       <Card
         as="article"
-        className="relative flex h-full flex-col overflow-hidden p-2 transition-shadow group-hover:shadow-card"
+        className="relative flex h-full min-w-0 flex-col overflow-hidden p-2 transition-shadow group-hover:shadow-card"
       >
         {book.available && (
           <BookmarkAvailable
@@ -37,11 +37,11 @@ export function BookCard({ book }: BookCardProps) {
             className="h-full w-full"
           />
         </div>
-        <div className="flex flex-1 flex-col pt-2">
-          <h2 className="type-small line-clamp-1 font-semibold text-fg">
+        <div className="flex min-w-0 flex-1 flex-col pt-2">
+          <h2 className="type-small line-clamp-2 wrap-break-word font-semibold text-fg">
             {book.title}
           </h2>
-          <p className="type-caption mt-1 line-clamp-1 text-muted">
+          <p className="type-caption mt-1 line-clamp-2 wrap-break-word text-muted">
             {authors || 'Autor não informado'}
           </p>
           <span className="type-caption mt-2 w-fit rounded-full bg-chip px-3 py-1 text-muted">

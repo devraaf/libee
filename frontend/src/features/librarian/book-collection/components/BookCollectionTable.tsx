@@ -59,13 +59,21 @@ export function BookCollectionTable({
       key: 'title',
       header: 'Título',
       align: 'left',
-      render: (book) => book.title,
+      render: (book) => (
+        <span className="max-w-48 line-clamp-2 wrap-break-word">
+          {book.title}
+        </span>
+      ),
     },
     {
       key: 'authors',
       header: 'Autor(es)',
       align: 'left',
-      render: (book) => book.authors,
+      render: (book) => (
+        <span className="max-w-48 line-clamp-2 wrap-break-word">
+          {book.authors}
+        </span>
+      ),
     },
     {
       key: 'isbn',

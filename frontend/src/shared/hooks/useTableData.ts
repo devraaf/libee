@@ -41,8 +41,7 @@ export function useTableData<T>({
             value.toLocaleLowerCase().includes(query),
           );
         return (
-          matchesSearch &&
-          (!matchesFilters || matchesFilters(item, filters))
+          matchesSearch && (!matchesFilters || matchesFilters(item, filters))
         );
       }),
     [data, filters, getSearchText, matchesFilters, query],

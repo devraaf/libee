@@ -32,7 +32,7 @@ const sizeClasses = {
   md: 'max-w-md',
   lg: 'max-w-2xl',
   xl: 'max-w-5xl',
-  full: 'm-0 h-dvh max-h-dvh max-w-none rounded-none p-4 sm:m-4 sm:h-[90vh] sm:max-h-[90vh] sm:max-w-5xl sm:rounded-xl sm:p-6',
+  full: 'h-[calc(100dvh-2rem)] max-h-[calc(100dvh-2rem)] max-w-none p-4 sm:h-[90vh] sm:max-h-[90vh] sm:max-w-5xl sm:p-6',
 } as const;
 
 export default function Modal({
@@ -129,7 +129,7 @@ export default function Modal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-0 sm:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
       onClick={onClose}
     >
       <div
@@ -139,7 +139,7 @@ export default function Modal({
         aria-labelledby={titleId}
         onClick={(event) => event.stopPropagation()}
         tabIndex={-1}
-        className={`flex max-h-[90vh] w-full flex-col overflow-hidden rounded-xl border border-line bg-surface p-6 text-fg shadow-card ${sizeClasses[size]}`}
+        className={`flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden rounded-xl border border-line bg-surface p-6 text-fg shadow-card ${sizeClasses[size]}`}
       >
         <div className="mb-4 flex shrink-0 items-start justify-between gap-4">
           <h2 id={titleId} className="type-h3">
@@ -157,7 +157,9 @@ export default function Modal({
 
         {header && <div className="shrink-0">{header}</div>}
 
-        <div className="mb-6 min-h-0 flex-1 overflow-y-auto">{children}</div>
+        <div className="-mx-1 mb-6 min-h-0 flex-1 overflow-y-auto px-1">
+          {children}
+        </div>
 
         {footer && (
           <div className="flex shrink-0 items-center justify-end gap-3 border-t border-line pt-4">

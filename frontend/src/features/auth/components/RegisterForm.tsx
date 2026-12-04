@@ -85,9 +85,7 @@ export function RegisterForm({
         autoComplete="tel"
         maxLength={15}
         value={formData.phone}
-        onChange={(e) =>
-          handleFieldChange('phone', maskPhone(e.target.value))
-        }
+        onChange={(e) => handleFieldChange('phone', maskPhone(e.target.value))}
         error={errors.phone}
       />
       <RadioGroup
