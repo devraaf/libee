@@ -1,14 +1,13 @@
-import { ArrowLeft } from 'lucide-react';
-import type { BookDisplay, Copy } from '@/shared/types/library';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Card } from '@/shared/components/ui/Card';
+import { Chip } from '@/shared/components/ui/Chip';
 import { CoverImage } from '@/shared/components/ui/CoverImage';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { Table, type TableColumn } from '@/shared/components/ui/Table';
-import InfoItem from './InfoItem';
-import { Chip } from '@/shared/components/ui/Chip';
+import type { BookDisplay, Copy } from '@/shared/types/library';
 import { formatLibraryDate } from '@/shared/utils/format-date';
-import { Button } from '@/shared/components/ui/Button';
+import { ArrowLeft } from 'lucide-react';
+import InfoItem from './InfoItem';
 
 export interface BookDetailsProps {
   book: BookDisplay;
