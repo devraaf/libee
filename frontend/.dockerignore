@@ -1,0 +1,23 @@
+# Dependências e saída de build (o Dockerfile instala e gera tudo de novo)
+node_modules/
+dist/
+
+# Git e IDE
+.git/
+.gitignore
+.vscode/
+.idea/
+
+# Variáveis locais (o VITE_API_URL entra pelo ARG do Dockerfile, via compose)
+.env*
+
+# Documentação e anotações
+*.md
+
+# Logs e relatórios
+*.log
+coverage/
+
+# Arquivos do próprio Docker
+Dockerfile
+.dockerignore

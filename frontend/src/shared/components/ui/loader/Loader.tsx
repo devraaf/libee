@@ -15,14 +15,14 @@ export function Loader() {
  * COMPONENTE: Loader
  *
  * Localização dos arquivos:
- *  - Estilos (CSS): src/components/ui/Loader/Loader.css
- *  - Componente:    src/components/ui/Loader/Loader.tsx
+ *  - Estilos (CSS): src/components/ui/loader/Loader.css
+ *  - Componente:    src/components/ui/loader/Loader.tsx
  *
  * uso em uma página de catalogo como exemplo:
  *
  * ```tsx
  * import { useState, useEffect } from 'react';
- * import { Loader } from '@/components/ui/Loader/Loader';
+ * import { Loader } from '@/components/ui/loader/Loader';
  *
  * export function CatalogPage() {
  *   const [isLoading, setIsLoading] = useState(true);
